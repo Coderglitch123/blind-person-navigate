@@ -1,0 +1,84 @@
+🚀 BLIND NAVIGATION SYSTEM - QUICK REFERENCE
+
+📦 PROJECT CONTENTS:
+✅ single_app.py (426 lines) - Complete Flask application
+✅ templates/index.html (148 lines) - Web dashboard
+✅ object classification/ - YOLO detection assets
+✅ person distance/ - Face detection & distance calculation
+✅ requirements.txt - Python dependencies
+✅ README.md - Full documentation
+
+🎮 WEB INTERFACE - 4 BUTTONS:
+┌─────────────────────────────────────────┐
+│ 1. 🎯 YOLO Detection                    │
+│    → Live stream with boxes             │
+│    → Speaks: "Detected: person, car..."│
+│                                         │
+│ 2. 📏 Distance Detection                │
+│    → Live stream with color coding      │
+│    → RED <50cm = BEEP + WARNING        │
+│    → GREEN ≥50cm = SAFE                │
+│                                         │
+│ 3. 🔍 Single Detection                  │
+│    → Analyze one frame                  │
+│    → Get JSON result                    │
+│                                         │
+│ 4. ⚠️ Alert                             │
+│    → Manual beep + safety speech       │
+└─────────────────────────────────────────┘
+
+🔌 API ROUTES:
+Streaming (live video):
+  /camera_stream           - Plain camera
+  /video_feed_yolo        - YOLO + boxes + TTS
+  /video_feed_dist        - Distance + beep + TTS
+
+Single Analysis:
+  /detect_yolo            - YOLO detection JSON
+  /detect_distance        - Distance JSON
+  /alert                  - Beep + alert
+
+🔊 AUDIO FEATURES:
+✅ Sequential TTS (no overlapping voices)
+✅ Automatic beep when distance < 50cm
+✅ Platform compatible: macOS/Windows/Linux
+✅ gTTS-powered speech generation
+
+⚡ TO RUN:
+1. pip install -r requirements.txt
+2. python3 single_app.py
+3. Open http://127.0.0.1:5001
+4. Click buttons to use features
+
+📊 DETECTION SPECS:
+YOLO: 80+ object classes, 416x416 input
+Face: Haar Cascade classifier, 1.3 scale
+Distance: Focal length calibration
+Threshold: 0.4 confidence, NMS 0.4
+
+⚙️ SEQUENTIAL SPEECH:
+- All TTS messages queued
+- Processed one by one
+- No concurrent audio playback
+- 0.5s delay between messages
+
+🎯 COLOR CODING:
+🟢 GREEN  ≥50cm - Safe distance
+🔴 RED   <50cm  - Alert (beep + speech)
+
+✨ COMPLETED FEATURES:
+✅ Separate streaming routes
+✅ Detection boxes on video
+✅ Sequential speech (no overlap)
+✅ Working beep alert
+✅ Color-coded distance
+✅ Single & streaming modes
+✅ Clean minimal codebase
+✅ Responsive HTML UI
+
+🚫 REMOVED:
+❌ Web Implementation folder
+❌ Mobile Application folder
+❌ Old documentation files
+❌ Duplicate scripts
+❌ TTS text-input section

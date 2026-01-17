@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>iNeuron Blind Navigation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        .camera-frame {
+            background: #f7f7f7;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .camera-frame h3 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            font-size: 1.2em;
+        }
+        .camera-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            min-height: 400px;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 15px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; transform: scale(1.05); }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; transform: scale(1.05); }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-danger:hover { background: #e53e3e; transform: scale(1.05); }
+        .btn-info { background: #4299e1; color: white; }
+        .btn-info:hover { background: #3182ce; transform: scale(1.05); }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-warning:hover { background: #dd6b20; transform: scale(1.05); }
+        
+        .status {
+            padding: 15px;
+            background: #edf2f7;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            color: #333;
+            margin-top: 20px;
+        }
+        
+        .text-display {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            color: #2d3748;
+            line-height: 1.6;
+            display: none;
+        }
+        
+        .text-display.active {
+            display: block;
+        }
+        
+        .feature-card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature-card h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card p {
+            color: #4a5568;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .controls { grid-template-columns: 1fr; }
+            h1 { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📷 Blind Navigation System</h1>
+        <p class="subtitle">AI-Powered Assistance for Visual Impairment</p>
+        
+        <div class="camera-frame">
+            <h3>Live Camera Feed</h3>
+            <img id="cameraStream" src="/camera_stream" alt="Camera Feed">
+        </div>
+
+        <!-- Object Detection Section -->
+        <div class="section-title">🎯 Object & Distance Detection</div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="switchStream('/video_feed_yolo')">🎯 YOLO Object Detection</button>
+            <button class="btn btn-success" onclick="switchStream('/video_feed_dist')">📏 Distance Detection</button>
+            <button class="btn btn-info" onclick="singleDetect()">🔍 Single Detection</button>
+            <button class="btn btn-danger" onclick="stopAndAlert()">🔇 Stop Speaking</button>
+        </div>
+
+        <!-- Text Reading Section -->
+        <div class="section-title">📖 Text Reading (OCR)</div>
+        <div class="feature-card">
+            <h4>How to use Text Reading:</h4>
+            <p>
+                • Hold a book page, document, or any printed text in front of the camera<br>
+                • Ensure good lighting and keep the text steady for 2-3 seconds<br>
+                • For best results: Use clear, printed text with good contrast<br>
+                • The system will automatically read detected text aloud<br>
+                • Text will appear in the display box below
+            </p>
+        </div>
+        <div class="controls">
+            <button class="btn btn-warning" onclick="switchStream('/video_feed_ocr')">📖 Start Continuous Reading</button>
+            <button class="btn btn-info" onclick="readTextOnce()">📝 Read Text Once</button>
+            <button class="btn btn-primary" onclick="switchStream('/camera_stream')">📷 Plain Camera</button>
+            <button class="btn btn-danger" onclick="playAlert()">⚠️ Emergency Alert</button>
+        </div>
+        
+        <div id="textDisplay" class="text-display">
+            <strong>Detected Text:</strong>
+            <p id="textContent"></p>
+        </div>
+
+        <!-- Status Display -->
+        <div class="status">
+            <p id="status">✅ Ready. Click a button to activate features.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStream = '/camera_stream';
+
+        function switchStream(route) {
+            // Prevent switching to same stream
+            if (currentStream === route && route !== '/camera_stream') {
+                return;
+            }
+            
+            currentStream = route;
+            
+            // Add timestamp to prevent caching
+            const timestamp = new Date().getTime();
+            document.getElementById('cameraStream').src = route + '?t=' + timestamp;
+            
+            let statusText = '';
+            switch(route) {
+                case '/video_feed_yolo':
+                    statusText = '🎯 YOLO Object Detection Active - Detecting objects in real-time';
+                    document.getElementById('textDisplay').classList.remove('active');
+                    break;
+                case '/video_feed_dist':
+                    statusText = '📏 Distance Detection Active - Monitoring distance to faces';
+                    document.getElementById('textDisplay').classList.remove('active');
+                    break;
+                case '/video_feed_ocr':
+                    statusText = '📖 Text Reading Active - Hold text steady in front of camera (2-3 seconds)';
+                    document.getElementById('textDisplay').classList.remove('active');
+                    break;
+                case '/camera_stream':
+                    statusText = '📷 Plain Camera Feed Active';
+                    document.getElementById('textDisplay').classList.remove('active');
+                    break;
+                default:
+                    statusText = '🔄 Streaming from: ' + route;
+            }
+            
+            document.getElementById('status').innerHTML = statusText;
+        }
+
+        function singleDetect() {
+            document.getElementById('status').innerHTML = '🔍 Running single object detection...';
+            
+            fetch('/detect_yolo')
+                .then(r => {
+                    if (!r.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return r.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('status').innerHTML = '❌ Error: ' + data.error;
+                    } else {
+                        document.getElementById('status').innerHTML = '✅ ' + data.message;
+                    }
+                })
+                .catch(e => {
+                    document.getElementById('status').innerHTML = '❌ Error: ' + e.message;
+                    console.error('Detection error:', e);
+                });
+        }
+
+        function readTextOnce() {
+            document.getElementById('status').innerHTML = '📝 Capturing and reading text... Please keep text steady';
+            document.getElementById('textDisplay').classList.remove('active');
+            
+            fetch('/read_text')
+                .then(r => {
+                    if (!r.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return r.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('status').innerHTML = '❌ Error: ' + data.error;
+                        if (data.message) {
+                            document.getElementById('status').innerHTML += ' - ' + data.message;
+                        }
+                    } else if (data.success) {
+                        document.getElementById('status').innerHTML = '✅ ' + data.message;
+                        if (data.text && data.text.length > 0) {
+                            document.getElementById('textContent').textContent = data.text;
+                            document.getElementById('textDisplay').classList.add('active');
+                        } else {
+                            document.getElementById('status').innerHTML = '⚠️ No text detected. Please ensure good lighting and clear text.';
+                        }
+                    } else {
+                        document.getElementById('status').innerHTML = '⚠️ ' + data.message;
+                    }
+                })
+                .catch(e => {
+                    document.getElementById('status').innerHTML = '❌ Error: ' + e.message;
+                    console.error('OCR error:', e);
+                });
+        }
+
+        function stopAndAlert() {
+            document.getElementById('status').innerHTML = '🔇 Stopping all speech...';
+            // Switch to plain camera which will clear speech queue
+            currentStream = '/camera_stream';
+            setTimeout(() => {
+                switchStream('/camera_stream');
+                document.getElementById('status').innerHTML = '✅ Speech stopped. Switched to plain camera.';
+            }, 100);
+        }
+
+        function playAlert() {
+            document.getElementById('status').innerHTML = '⚠️ Emergency alert triggered!';
+            
+            fetch('/alert')
+                .then(r => {
+                    if (!r.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return r.json();
+                })
+                .then(data => {
+                    document.getElementById('status').innerHTML = '✅ Alert complete: ' + data.status;
+                })
+                .catch(e => {
+                    document.getElementById('status').innerHTML = '❌ Error: ' + e.message;
+                    console.error('Alert error:', e);
+                });
+        }
+
+        // Handle page visibility changes to manage camera properly
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                console.log('Page hidden - camera stream may pause');
+            } else {
+                console.log('Page visible - camera stream resumed');
+                // Refresh current stream if needed
+                if (currentStream !== '/camera_stream') {
+                    const timestamp = new Date().getTime();
+                    document.getElementById('cameraStream').src = currentStream + '?t=' + timestamp;
+                }
+            }
+        });
+
+        window.addEventListener('load', () => {
+            document.getElementById('status').innerHTML = '✅ System ready. Select a feature to begin.';
+            currentStream = '/camera_stream';
+        });
+
+        // Add error handler for image loading
+        document.getElementById('cameraStream').addEventListener('error', function() {
+            console.error('Camera stream error');
+            document.getElementById('status').innerHTML = '❌ Camera stream error. Try refreshing the page.';
+        });
+    </script>
+</body>
+</html>

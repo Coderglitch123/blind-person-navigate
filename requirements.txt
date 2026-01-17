@@ -1,0 +1,25 @@
+# Flask Web Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Computer Vision - Compatible versions for Python 3.13
+opencv-python>=4.10.0  # Newer version compatible with NumPy 2.x
+numpy<2  # Use NumPy 1.x for compatibility with older OpenCV versions
+# OR use: numpy>=1.26.0 with opencv-python>=4.10.0
+
+# Text-to-Speech
+gTTS==2.4.0
+
+# OCR (Optical Character Recognition)
+pytesseract==0.3.10
+
+# Image processing - Pillow is already installed (12.0.0)
+Pillow>=10.0.0
+
+# Note: Tesseract-OCR is already installed via Homebrew
+# ✅ brew install tesseract
+# 
+# For audio playback on Mac, afplay is built-in (no additional install needed)
+
+# Installation command:
+# pip3 install -r requirements.txt
